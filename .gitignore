@@ -36,3 +36,7 @@ csp/
 .env
 .env.local
 .env.*.local
+
+# ==================== Environment ====================
+start-backend.bat
+start-frontend.bat
