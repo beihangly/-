@@ -1,0 +1,187 @@
+version: '3.8'
+
+services:
+  # ==================== 基础设施 ====================
+
+  mysql:
+    image: mysql:8.0
+    container_name: library-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/init-all.sql:/docker-entrypoint-initdb.d/01-init.sql
+      - ./server/auth-service/sql/init.sql:/docker-entrypoint-initdb.d/02-auth.sql
+      - ./server/book-service/sql/init.sql:/docker-entrypoint-initdb.d/03-book.sql
+      - ./server/borrow-service/sql/init.sql:/docker-entrypoint-initdb.d/04-borrow.sql
+      - ./server/notice-service/sql/init.sql:/docker-entrypoint-initdb.d/05-notice.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    networks:
+      - library-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: library-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - library-net
+
+  nacos:
+    image: nacos/nacos-server:v2.2.3
+    container_name: library-nacos
+    environment:
+      MODE: standalone
+      PREFER_HOST_MODE: hostname
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    networks:
+      - library-net
+
+  # ==================== 业务微服务 ====================
+
+  gateway:
+    build:
+      context: ./server/gateway
+      dockerfile: Dockerfile
+    container_name: library-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      NACOS_SERVER_ADDR: nacos:8848
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - nacos
+      - redis
+    networks:
+      - library-net
+
+  auth-service:
+    build:
+      context: ./server/auth-service
+      dockerfile: Dockerfile
+    container_name: library-auth
+    ports:
+      - "8081:8081"
+    environment:
+      NACOS_SERVER_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root123
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_started
+    networks:
+      - library-net
+
+  book-service:
+    build:
+      context: ./server/book-service
+      dockerfile: Dockerfile
+    container_name: library-book
+    ports:
+      - "8082:8082"
+    environment:
+      NACOS_SERVER_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root123
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_started
+    networks:
+      - library-net
+
+  borrow-service:
+    build:
+      context: ./server/borrow-service
+      dockerfile: Dockerfile
+    container_name: library-borrow
+    ports:
+      - "8083:8083"
+    environment:
+      NACOS_SERVER_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root123
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_started
+    networks:
+      - library-net
+
+  notice-service:
+    build:
+      context: ./server/notice-service
+      dockerfile: Dockerfile
+    container_name: library-notice
+    ports:
+      - "8084:8084"
+    environment:
+      NACOS_SERVER_ADDR: nacos:8848
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root123
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_started
+    networks:
+      - library-net
+
+  statistics-service:
+    build:
+      context: ./server/statistics-service
+      dockerfile: Dockerfile
+    container_name: library-stats
+    ports:
+      - "8085:8085"
+    environment:
+      NACOS_SERVER_ADDR: nacos:8848
+    depends_on:
+      - nacos
+    networks:
+      - library-net
+
+  # ==================== 前端 ====================
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: library-client
+    ports:
+      - "80:80"
+    depends_on:
+      - gateway
+    networks:
+      - library-net
+
+volumes:
+  mysql_data:
+
+networks:
+  library-net:
+    driver: bridge

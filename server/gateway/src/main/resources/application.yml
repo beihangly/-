@@ -1,0 +1,49 @@
+spring:
+  main:
+    web-application-type: reactive
+  application:
+    name: gateway
+
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        fail-fast: false
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # 认证服务
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**
+        # 图书服务
+        - id: book-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/books/**,/api/categories/**,/api/feign/books/**
+        # 借阅服务
+        - id: borrow-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/borrows/**,/api/feign/borrows/**
+        # 公告服务
+        - id: notice-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/notices/**
+        # 统计服务
+        - id: statistics-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/stats/**
+
+server:
+  port: 8080
