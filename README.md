@@ -471,26 +471,3 @@ npm run dev
 
 ---
 
-## 📦 环境变量
-
-| 变量名 | 说明 | 默认值 |
-|--------|------|--------|
-| `NACOS_SERVER_ADDR` | Nacos 地址 | `localhost:8848` |
-| `MYSQL_HOST` | MySQL 主机 | `localhost` |
-| `MYSQL_PORT` | MySQL 端口 | `3306` |
-| `REDIS_HOST` | Redis 主机 | `localhost` |
-| `REDIS_PORT` | Redis 端口 | `6379` |
-| `JWT_SECRET` | JWT 签名密钥 | (随机生成) |
-| `SEATA_TX_GROUP` | Seata 事务组 | `library_tx_group` |
-
----
-
-## 📄 许可证
-
-MIT License
-
----
-
-## 🙋 贡献
-
-欢迎提交 Issue 和 Pull Request！
