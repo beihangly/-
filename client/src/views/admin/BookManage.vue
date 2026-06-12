@@ -6,7 +6,7 @@
         <el-button type="primary" @click="showAdd">新增图书</el-button>
       </div>
     </template>
-    <el-table :data="books" stripe>
+    <el-table :data="books" stripe empty-text="没有图书">
       <el-table-column prop="id" label="ID" width="60" />
       <el-table-column prop="title" label="书名" />
       <el-table-column prop="author" label="作者" width="120" />
@@ -59,7 +59,7 @@ onMounted(() => { loadBooks(); loadCategories() })
 
 async function loadBooks() {
   const res = await request.get('/books', { params: { pageNum: 1, pageSize: 100 } })
-  books.value = res.data.records
+  books.value = res.data.records || []
 }
 
 async function loadCategories() {

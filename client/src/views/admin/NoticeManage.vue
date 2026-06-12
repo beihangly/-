@@ -6,7 +6,7 @@
         <el-button type="primary" @click="showAdd">发布公告</el-button>
       </div>
     </template>
-    <el-table :data="notices" stripe>
+    <el-table :data="notices" stripe empty-text="没有公告">
       <el-table-column prop="id" label="ID" width="60" />
       <el-table-column prop="title" label="标题" />
       <el-table-column prop="publisherName" label="发布者" width="120" />
@@ -49,7 +49,7 @@ onMounted(() => load())
 
 async function load() {
   const res = await request.get('/notices', { params: { pageNum: 1, pageSize: 100 } })
-  notices.value = res.data.records
+  notices.value = res.data.records || []
 }
 
 function showAdd() {

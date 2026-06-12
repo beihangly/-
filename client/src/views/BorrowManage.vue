@@ -1,7 +1,7 @@
 <template>
   <el-card>
     <template #header><el-button @click="$router.push('/home')" size="small" style="margin-right:10px">← 返回</el-button>我的借阅记录</template>
-    <el-table :data="records" stripe>
+    <el-table :data="records" stripe empty-text="没有借阅记录">
       <el-table-column prop="bookTitle" label="图书名称" />
       <el-table-column label="借阅时间" width="180">
         <template #default="{row}">{{ row.borrowTime?.substring(0,16) }}</template>
@@ -40,7 +40,7 @@ onMounted(() => load())
 async function load(page = 1) {
   pageNum.value = page
   const res = await request.get('/borrows', { params: { pageNum: page, pageSize: pageSize.value } })
-  records.value = res.data.records
+  records.value = res.data.records || []
   total.value = res.data.total
 }
 

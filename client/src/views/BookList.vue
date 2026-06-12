@@ -5,7 +5,7 @@
         <template #append><el-button @click="search">搜索</el-button></template>
       </el-input>
     </el-card>
-    <el-table :data="books" style="margin-top:20px" stripe>
+    <el-table :data="books" style="margin-top:20px" stripe empty-text="没有图书">
       <el-table-column prop="id" label="ID" width="60" />
       <el-table-column prop="title" label="书名" />
       <el-table-column prop="author" label="作者" width="120" />
@@ -40,7 +40,7 @@ onMounted(() => load())
 async function load(page = 1) {
   pageNum.value = page
   const res = await request.get('/books', { params: { pageNum: page, pageSize: pageSize.value, keyword: keyword.value } })
-  books.value = res.data.records
+  books.value = res.data.records || []
   total.value = res.data.total
 }
 
