@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.util.List;
 import java.util.Map;
 
-@FeignClient(name = "book-service", url = "http://localhost:8082")
+@FeignClient(name = "book-service", url = "http://book-service:8082")
 public interface BookFeignClient {
 
     @GetMapping("/api/books")

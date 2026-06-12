@@ -1,24 +1,25 @@
--- =====================================================
--- borrow_db 数据库初始化脚本
--- =====================================================
-
-CREATE DATABASE IF NOT EXISTS borrow_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+SET NAMES utf8mb4;
+CREATE DATABASE IF NOT EXISTS borrow_db DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE borrow_db;
-
--- 借阅记录表
 CREATE TABLE IF NOT EXISTS `borrow_record` (
-    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '借阅ID',
-    `user_id` BIGINT NOT NULL COMMENT '用户ID',
-    `book_id` BIGINT NOT NULL COMMENT '图书ID',
-    `book_title` VARCHAR(200) NOT NULL COMMENT '图书名称',
-    `borrow_time` DATETIME NOT NULL COMMENT '借阅时间',
-    `due_time` DATETIME NOT NULL COMMENT '应还时间',
-    `return_time` DATETIME DEFAULT NULL COMMENT '实际归还时间',
-    `status` TINYINT NOT NULL DEFAULT 0 COMMENT '状态: 0借阅中 1已归还 2逾期',
-    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `user_id` BIGINT NOT NULL,
+    `book_id` BIGINT NOT NULL,
+    `book_title` VARCHAR(200) NOT NULL,
+    `borrow_time` DATETIME NOT NULL,
+    `due_time` DATETIME NOT NULL,
+    `return_time` DATETIME DEFAULT NULL,
+    `status` TINYINT NOT NULL DEFAULT 0,
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     KEY `idx_user_id` (`user_id`),
     KEY `idx_book_id` (`book_id`),
     KEY `idx_status` (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='借阅记录表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO borrow_record (user_id, book_id, book_title, borrow_time, due_time, return_time, status) VALUES
+(1, 1, 'Java核心技术 卷I', '2026-05-01 09:00:00', '2026-05-31 09:00:00', '2026-05-20 14:00:00', 1),
+(1, 3, '算法导论 第3版', '2026-05-10 10:00:00', '2026-06-09 10:00:00', NULL, 0),
+(1, 5, '活着', '2026-06-01 08:00:00', '2026-07-01 08:00:00', NULL, 0),
+(1, 7, '人类简史', '2026-05-25 15:00:00', '2026-06-24 15:00:00', NULL, 0),
+(1, 11, '三体', '2026-06-05 09:30:00', '2026-07-05 09:30:00', NULL, 0);

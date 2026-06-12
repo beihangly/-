@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * 调用 book-service 的 Feign 客户端
  */
-@FeignClient(name = "book-service", url = "http://localhost:8082")
+@FeignClient(name = "book-service", url = "http://book-service:8082")
 public interface BookFeignClient {
 
     @GetMapping("/api/feign/books/{id}")
