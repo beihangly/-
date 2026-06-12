@@ -1,4 +1,4 @@
-version: '3.8'
+﻿version: '3.8'
 
 services:
   # ==================== 基础设施 ====================
@@ -7,7 +7,7 @@ services:
     image: mysql:8.0
     container_name: library-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_ROOT_PASSWORD: 123456
       MYSQL_CHARACTER_SET_SERVER: utf8mb4
       MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
     ports:
@@ -77,7 +77,7 @@ services:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MYSQL_USER: root
-      MYSQL_PASSWORD: root123
+      MYSQL_PASSWORD: 123456
       REDIS_HOST: redis
       REDIS_PORT: 6379
     depends_on:
@@ -100,7 +100,7 @@ services:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MYSQL_USER: root
-      MYSQL_PASSWORD: root123
+      MYSQL_PASSWORD: 123456
     depends_on:
       mysql:
         condition: service_healthy
@@ -121,7 +121,7 @@ services:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MYSQL_USER: root
-      MYSQL_PASSWORD: root123
+      MYSQL_PASSWORD: 123456
     depends_on:
       mysql:
         condition: service_healthy
@@ -142,7 +142,7 @@ services:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MYSQL_USER: root
-      MYSQL_PASSWORD: root123
+      MYSQL_PASSWORD: 123456
     depends_on:
       mysql:
         condition: service_healthy
@@ -185,3 +185,4 @@ volumes:
 networks:
   library-net:
     driver: bridge
+
