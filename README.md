@@ -102,17 +102,15 @@ graph TB
 | **book-service** | `8082` | 图书 CRUD、分类管理、库存管理、图书检索 |
 | **borrow-service** | `8083` | 借书、还书、续借、借阅记录、逾期检测 |
 | **notice-service** | `8084` | 公告发布、公告列表、公告详情 |
-| **statistics-service** | `8085` | 借阅排行、读者活跃度（通过 Feign 聚合数据） |
+| **statistics-service** | `8085` | 借阅排行榜（首页展示） |
 
 ### 服务调用关系
 
 | 调用方 | 被调用方 | 场景 | 事务 |
 |--------|----------|------|------|
 | borrow-service | book-service | 借书时查询图书信息、扣减库存 | ✅ Seata AT |
-| borrow-service | auth-service | 借书时校验用户状态 | ❌ |
 | statistics-service | borrow-service | 获取借阅数据 | ❌ |
 | statistics-service | book-service | 获取图书数据 | ❌ |
-| gateway | auth-service | 转发请求前校验 JWT | ❌ |
 
 ---
 
@@ -204,8 +202,7 @@ Library-Management-System/
 │   │   ├── entity/                      # Borrow.java
 │   │   ├── dto/
 │   │   └── feign/                       # Feign 客户端
-│   │       ├── BookFeignClient.java     # 调用 book-service
-│   │       └── AuthFeignClient.java     # 调用 auth-service
+│   │       └── BookFeignClient.java     # 调用 book-service
 │   ├── src/main/resources/
 │   ├── sql/
 │   │   └── init.sql                     # borrow_db 建表语句
@@ -327,23 +324,31 @@ erDiagram
 |------|------|------|------|------|
 | **认证** | POST | `/api/auth/login` | 登录 | 公开 |
 | **认证** | POST | `/api/auth/register` | 注册 | 公开 |
+| **认证** | POST | `/api/auth/logout` | 退出登录 | JWT |
 | **用户** | GET | `/api/auth/users/me` | 当前用户信息 | JWT |
+| **用户** | PUT | `/api/auth/users/me` | 修改昵称 | JWT |
+| **用户** | PUT | `/api/auth/users/me/password` | 修改密码 | JWT |
 | **用户** | GET | `/api/auth/users` | 用户列表 | 管理员 |
+| **用户** | PUT | `/api/auth/users/{id}/status` | 禁用/启用用户 | 管理员 |
 | **图书** | GET | `/api/books` | 图书搜索+分页 | JWT |
 | **图书** | GET | `/api/books/{id}` | 图书详情 | JWT |
 | **图书** | POST | `/api/books` | 新增图书 | 管理员 |
 | **图书** | PUT | `/api/books/{id}` | 编辑图书 | 管理员 |
 | **图书** | DELETE | `/api/books/{id}` | 删除图书 | 管理员 |
-| **图书** | POST | `/api/categories` | 新增分类 | 管理员 |
+| **分类** | GET | `/api/categories` | 分类列表 | JWT |
+| **分类** | POST | `/api/categories` | 新增分类 | 管理员 |
+| **分类** | DELETE | `/api/categories/{id}` | 删除分类 | 管理员 |
 | **借阅** | POST | `/api/borrows` | 借书 🔒 | JWT |
 | **借阅** | PUT | `/api/borrows/{id}/return` | 还书 | JWT |
 | **借阅** | PUT | `/api/borrows/{id}/renew` | 续借 | JWT |
 | **借阅** | GET | `/api/borrows` | 我的借阅记录 | JWT |
 | **借阅** | GET | `/api/borrows/all` | 全部借阅记录 | 管理员 |
 | **公告** | GET | `/api/notices` | 公告列表 | 公开 |
+| **公告** | GET | `/api/notices/{id}` | 公告详情 | 公开 |
 | **公告** | POST | `/api/notices` | 发布公告 | 管理员 |
+| **公告** | PUT | `/api/notices/{id}` | 编辑公告 | 管理员 |
+| **公告** | DELETE | `/api/notices/{id}` | 删除公告 | 管理员 |
 | **统计** | GET | `/api/stats/rank` | 借阅排行榜 | JWT |
-| **统计** | GET | `/api/stats/active` | 读者活跃度 | 管理员 |
 
 > 🔒 借书接口涉及分布式事务（扣库存 + 写借阅记录），使用 **Seata AT 模式**保证一致性。
 
