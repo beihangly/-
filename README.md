@@ -271,7 +271,7 @@ erDiagram
         bigint id PK "用户ID"
         varchar username UK "用户名"
         varchar password "密码(BCrypt加密)"
-        varchar role "角色(ADMIN/AUTHOR/READER)"
+        varchar role "角色(ADMIN/READER)"
         tinyint status "0禁用 1正常"
     }
     
@@ -353,58 +353,91 @@ erDiagram
 
 ### 方式一：Docker Compose 一键部署（推荐）
 
+> 无需安装 JDK / MySQL / Redis / Nacos，全部容器化。
+
 ```bash
 # 1. 克隆项目
-git clone https://github.com/beihangly/Library-Management-System.git
 cd Library-Management-System
 
-# 2. 一键启动所有服务（前端 + 5 个微服务 + Nacos + MySQL + Redis + Seata）
-docker-compose up -d
+# 2. 编译前后端
+cd server && mvn clean package -DskipTests && cd ..
+cd client && npm install && npm run build && cd ..
 
-# 3. 访问
+# 3. 一键启动（10个容器）
+docker-compose up -d --build
+
+# 4. 访问
 # 前端页面：http://localhost
 # Nacos 控制台：http://localhost:8848/nacos  (账号: nacos / 密码: nacos)
-# Sentinel 控制台：http://localhost:8858
-# 默认管理员账号：admin / admin123
+
+# 5. 停止
+docker-compose down                 # 保留数据
+docker-compose down -v              # 清除所有数据（下次启动重新初始化）
 ```
 
-### 方式二：本地开发环境
+> **默认管理员**：`admin` / `admin123`  
+> **预置数据**：12 本图书（5 个分类）、3 条公告、无借阅记录
 
-#### 环境要求
-
-| 工具 | 版本 |
-|------|------|
-| JDK | 1.8+ |
-| Node.js | 16+ |
-| Maven | 3.6+ |
-| MySQL | 8.0+ |
-| Redis | 7.0+ |
-| Nacos | 2.x |
-
-#### 启动步骤
+#### Docker 常用操作
 
 ```bash
-# 1. 启动基础设施
-#    - 启动 MySQL 并执行 sql/init-all.sql
-#    - 启动 Redis
-#    - 启动 Nacos (单机模式)
+# 更新前端后重新部署（后端未改动）
+cd client && npm run build && cd ..
+docker-compose build --no-cache client && docker-compose up -d client
 
-# 2. 编译公共模块
-cd common && mvn clean install -DskipTests && cd ..
+# 更新后端后重新部署
+cd server && mvn package -DskipTests && cd ..
+docker-compose up -d --build
 
-# 3. 按顺序启动微服务
-cd auth-service    && mvn spring-boot:run &
-cd book-service    && mvn spring-boot:run &
-cd borrow-service  && mvn spring-boot:run &
-cd notice-service  && mvn spring-boot:run &
-cd statistics-service && mvn spring-boot:run &
-cd gateway         && mvn spring-boot:run &
-
-# 4. 启动前端
-cd client && npm install && npm run dev
-
-# 5. 访问 http://localhost:5173
+# 查看日志
+docker logs library-auth
+docker logs library-gateway
 ```
+
+#### 注意
+
+- 如果本机已运行 MySQL（3306），Docker 的 MySQL 映射到 **3307** 端口，避免冲突
+- Clash/V2Ray 等代理工具会使 Docker 拉镜像失败，部署时建议关闭或配置 TUN 模式
+
+---
+
+### 方式二：本地开发（有 JDK + MySQL + Node.js）
+
+**前提**：MySQL 已运行，数据库 `auth_db` / `book_db` / `borrow_db` / `notice_db` 已建表
+
+```bash
+# 1. 后端
+cd server
+mvn clean package -DskipTests
+start java -jar gateway/target/gateway-1.0.0.jar
+start java -jar auth-service/target/auth-service-1.0.0.jar
+start java -jar book-service/target/book-service-1.0.0.jar
+start java -jar borrow-service/target/borrow-service-1.0.0.jar
+start java -jar notice-service/target/notice-service-1.0.0.jar
+start java -jar statistics-service/target/statistics-service-1.0.0.jar
+
+# 2. 前端
+cd ../client
+npm install
+npm run dev
+
+# 3. 访问 http://localhost:5173
+```
+
+> 也可双击项目根目录的 `start-backend.bat` 和 `start-frontend.bat` 一键启动。
+
+---
+
+### 重要说明
+
+| 注意事项 | 本地开发 | Docker 部署 |
+|----------|:---------:|:-----------:|
+| 数据库 | 本机 MySQL (3306) | 容器内 MySQL (3307→3306) |
+| Redis | 可选（代码已兼容无 Redis） | 容器自带 |
+| Nacos | 可选（关闭 fail-fast） | 容器自带 |
+| Feign 调用 | `http://localhost:808x` | `http://容器名:808x` |
+| Gateway 路由 | `http://localhost:808x` | `http://容器名:808x` |
+| 中文乱码 | 无 | 已修复（UTF-8 三层保障） |
 
 ---
 
