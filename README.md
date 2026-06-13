@@ -365,8 +365,8 @@ erDiagram
 cd Library-Management-System
 
 # 2. 编译前后端
-cd server && mvn clean package -DskipTests && cd ..
-cd client && npm install && npm run build && cd ..
+cd server; mvn clean package -DskipTests; cd ..
+cd client; npm install; npm run build;  cd ..
 
 # 3. 一键启动（10个容器）
 docker-compose up -d --build
@@ -387,11 +387,11 @@ docker-compose down -v              # 清除所有数据（下次启动重新初
 
 ```bash
 # 更新前端后重新部署（后端未改动）
-cd client && npm run build && cd ..
-docker-compose build --no-cache client && docker-compose up -d client
+cd client ; npm run build ; cd ..
+docker-compose build --no-cache client ; docker-compose up -d client
 
 # 更新后端后重新部署
-cd server && mvn package -DskipTests && cd ..
+cd server ; mvn package -DskipTests ; cd ..
 docker-compose up -d --build
 
 # 查看日志
@@ -442,7 +442,6 @@ npm run dev
 | Nacos | 可选（关闭 fail-fast） | 容器自带 |
 | Feign 调用 | `http://localhost:808x` | `http://容器名:808x` |
 | Gateway 路由 | `http://localhost:808x` | `http://容器名:808x` |
-| 中文乱码 | 无 | 已修复（UTF-8 三层保障） |
 
 ---
 
